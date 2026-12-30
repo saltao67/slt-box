@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SLT BOX</title>
+<meta name="description" content="SLT BOX é um jogo de boxe 3D para Windows. Monte seu lutador, crie uma sala e lute com um amigo pela internet.">
+<meta property="og:title" content="SLT BOX">
+<meta property="og:description" content="Jogo de boxe 3D para Windows, com luta online entre amigos. Download grátis.">
+<meta property="og:image" content="https://saltao67.github.io/slt-box/img/luta.jpg">
+<meta name="theme-color" content="#08080a">
+<link rel="icon" href="img/icone.png">
+<link rel="preload" as="image" href="img/heroi.jpg">
+<style>
+@font-face{font-family:Barlow C;font-weight:800;font-style:italic;font-display:swap;src:url(fontes/BarlowCondensed-ExtraBoldItalic.ttf)}
+@font-face{font-family:Barlow C;font-weight:600;font-display:swap;src:url(fontes/BarlowCondensed-SemiBold.ttf)}
+@font-face{font-family:Barlow C;font-weight:500;font-display:swap;src:url(fontes/BarlowCondensed-Medium.ttf)}
+:root{color-scheme:dark;--preto:#08080a;--carvao:#141417;--branco:#fff;--gelo:#c9c9cf;--verm:#c40d24;--lado:max(5vw,18px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--preto);color:var(--branco);font:500 20px/1.5 "Barlow C","Arial Narrow",sans-serif;overflow-x:clip}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+h1,h2{font-weight:800;font-style:italic;line-height:.95;margin:0;text-wrap:balance}
+h1{font-size:clamp(92px,17vw,248px);line-height:.8;margin-left:-.03em}
+h2{font-size:clamp(44px,6vw,84px)}
+h3{font-size:26px;font-weight:600;line-height:1.15;margin:0 0 4px}
+p{margin:0;max-width:56ch;color:var(--gelo)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:clamp(14px,2.4vw,34px);padding:10px var(--lado);background:var(--preto)}
+nav b{font-weight:800;font-style:italic;font-size:32px;line-height:1;margin-right:auto;white-space:nowrap}
+nav a{text-decoration:none;font-weight:600;padding:10px 0}
+nav a:not(.baixar):hover{text-decoration:underline;text-decoration-color:var(--verm);text-decoration-thickness:3px;text-underline-offset:7px}
+.baixar{display:inline-flex;align-items:center;justify-content:center;gap:12px;background:var(--verm);color:#fff;text-decoration:none;font-weight:600;border-radius:4px;transition:background .15s}
+.baixar:hover{background:#e3142f}
+nav .baixar{padding:8px 20px}
+.grande{font-size:32px;line-height:1;padding:22px 36px}
+.grande svg{width:28px;height:28px;flex:none}
+
+.topo{position:relative;min-height:min(86vh,900px);display:flex;align-items:flex-end;isolation:isolate;overflow:hidden}
+.topo>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% 30%;z-index:-2}
+.topo::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#08080ae6 0,#08080a99 38%,#08080a00 66%),linear-gradient(0deg,#08080a 0,#08080a00 34%)}
+.topo>div{padding:80px var(--lado) clamp(36px,6vw,80px)}
+.topo p{font-size:clamp(22px,2.2vw,30px);line-height:1.3;max-width:26ch;color:#fff;margin:26px 0 30px}
+.nota{display:block;margin-top:14px;color:var(--gelo);font-size:19px}
+
+section{padding:clamp(56px,8vw,120px) var(--lado)}
+.lado{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(24px,5vw,80px);align-items:center}
+.lado h2+p{margin-top:20px}
+.lado p+p{margin-top:14px}
+.foto{width:100%;border-radius:4px}
+
+#arenas{background:var(--carvao)}
+.cab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 60px;align-items:end;margin-bottom:36px}
+.arenas{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px}
+.arenas figure{margin:0;position:relative;grid-column:span 4;aspect-ratio:16/9;overflow:hidden;border-radius:4px;background:#000}
+.arenas figure:nth-child(-n+2){grid-column:span 6}
+.arenas figure:nth-child(n+6){grid-column:span 6}
+.arenas img{width:100%;height:100%;object-fit:cover}
+.arenas figcaption{position:absolute;inset:auto 0 0;padding:44px 18px 12px;font-weight:600;font-size:26px;line-height:1.1;background:linear-gradient(0deg,#000c,#0000)}
+
+#lutador{background:var(--verm);padding-bottom:0}
+#lutador p{color:#fff}
+.itens{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin:0 calc(var(--lado)*-1)}
+.itens img{width:100%;aspect-ratio:1;object-fit:cover}
+
+ol{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:18px}
+#baixar{background:#fff;color:var(--preto)}
+#baixar p,#baixar .nota{color:#3b3b42}
+#baixar .lado{align-items:start}
+#baixar .grande{margin-top:28px}
+#baixar :focus-visible{outline-color:#000}
+#baixar ol{margin:0;gap:0}
+#baixar li{padding:18px 0;border-top:2px solid var(--preto)}
+#baixar li:last-child{border-bottom:2px solid var(--preto)}
+
+dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px clamp(20px,4vw,60px)}
+dl div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:4px}
+dt{color:var(--gelo)}
+dd{margin:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-weight:600}
+kbd{font:600 22px/1 "Barlow C","Arial Narrow",sans-serif;background:#fff;color:#08080a;border-radius:4px;padding:9px 13px 10px;box-shadow:0 4px 0 #8d8d96}
+#controles h2{margin-bottom:40px}
+
+footer{background:var(--carvao);padding:36px var(--lado) 44px;display:grid;gap:10px}
+footer p{font-size:17px;max-width:90ch}
+footer b{font-weight:800;font-style:italic;font-size:36px;line-height:1}
+
+@media(max-width:860px){
+ nav a:not(.baixar){display:none}
+ .lado,.cab{grid-template-columns:minmax(0,1fr)}
+ .topo{min-height:88vh}
+ .topo>img{object-position:78% 20%}
+ .topo::before{background:linear-gradient(0deg,#08080a 0,#08080acc 40%,#08080a00 75%)}
+ .arenas figure,.arenas figure:nth-child(n){grid-column:span 6}
+ .arenas figure:first-child{grid-column:span 12}
+ .arenas figcaption{font-size:20px;padding:30px 12px 8px}
+ .itens{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .itens img:nth-child(n+17){display:none}
+ dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grande{width:100%;padding:22px 18px;font-size:28px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav aria-label="Principal">
+ <b>SLT BOX</b>
+ <a href="#arenas">Arenas</a><a href="#lutador">Lutador</a><a href="#online">Online</a><a href="#controles">Controles</a>
+ <a class="baixar" href="#baixar">Baixar</a>
+</nav>
+
+<header class="topo">
+ <img src="img/heroi.jpg" alt="Lutador de luvas vermelhas no ringue, com a plateia ao fundo">
+ <div>
+  <h1>SLT BOX</h1>
+  <p>Boxe 3D para Windows. Monte seu lutador e enfrente um amigo pela internet.</p>
+  <a class="baixar grande" data-jogo href="https://github.com/saltao67/slt-box/releases/latest/download/SLT_BOX.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M12 3v12M6 10l6 6 6-6M4 21h16"/></svg>Baixar o jogo</a>
+  <span class="nota">Grátis, 1,18 GB, Windows 64 bits</span>
+ </div>
+</header>
+
+<section class="lado">
+ <div>
+  <h2>Fôlego também acaba</h2>
+  <p>Jab, direto, ganchos e uppercut, na cabeça ou no corpo. Cada soco gasta fôlego, então bater sem parar deixa você aberto.</p>
+  <p>Bloqueie, esquive e espere a brecha. Tem contagem, nocaute e decisão por pontos. Sem amigo por perto, enfrente o computador em três dificuldades ou entre no treino.</p>
+ </div>
+ <img class="foto" src="img/luta.jpg" width="1600" height="900" loading="lazy" alt="Dois lutadores frente a frente no ringue, com placar e barras de vida">
+</section>
+
+<section id="arenas">
+ <div class="cab"><h2>Sete lugares para lutar</h2><p>Quem cria a sala escolhe o cenário, do porão sem regras ao salão de gala.</p></div>
+ <div class="arenas" id="listaArenas"></div>
+</section>
+
+<section id="lutador">
+ <div class="cab"><h2>Vista seu lutador</h2><p>Rosto, cabelo, barba, camisa, short, luva, tênis e acessórios. Você vê a foto de cada item, aplica na hora e gira o lutador para conferir.</p></div>
+ <div class="itens" id="listaItens"></div>
+</section>
+
+<section id="online" class="lado">
+ <div>
+  <h2>Chame um amigo</h2>
+  <ol>
+   <li><h3>Crie a sala</h3><p>Em Multiplayer Online, clique em Criar sala.</p></li>
+   <li><h3>Mande o código</h3><p>Convidar amigo copia a mensagem pronta para colar no WhatsApp ou no Discord.</p></li>
+   <li><h3>Lutem</h3><p>Seu amigo digita o código e entra. Quando os dois estiverem prontos, a luta começa.</p></li>
+  </ol>
+ </div>
+ <img class="foto" src="img/sala.jpg" width="1600" height="900" loading="lazy" alt="Sala online com dois lutadores lado a lado e a escolha de cenário">
+</section>
+
+<section id="baixar">
+ <div class="lado">
+  <div>
+   <h2>Baixe e jogue</h2>
+   <a class="baixar grande" data-jogo href="https://github.com/saltao67/slt-box/releases/latest/download/SLT_BOX.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M12 3v12M6 10l6 6 6-6M4 21h16"/></svg>Baixar SLT BOX</a>
+   <span class="nota">Versão 0.9, 1,18 GB. Está no celular? Abra este site no computador.</span>
+  </div>
+  <ol>
+   <li><h3>Extraia o arquivo inteiro</h3><p>Clique com o botão direito no zip e em Extrair tudo. Não abra o jogo de dentro do zip.</p></li>
+   <li><h3>Abra SLT_BOX.exe</h3><p>O Windows pode avisar que não conhece o programa, porque o jogo não tem assinatura paga. Clique em Mais informações e em Executar assim mesmo.</p></li>
+   <li><h3>Usem a mesma versão</h3><p>Para lutar online, você e seu amigo precisam ter baixado a mesma versão.</p></li>
+   <li><h3>Está travando?</h3><p>Em Configurações, escolha qualidade Baixa ou Média e limite de 60 FPS. O jogo foi testado com Ryzen 5 5500, 16 GB de memória e Radeon RX 7600.</p></li>
+  </ol>
+ </div>
+</section>
+
+<section id="controles">
+ <h2>Controles</h2>
+ <dl id="listaTeclas"></dl>
+</section>
+
+<footer>
+ <b>SLT BOX</b>
+ <p>Unreal® é marca ou marca registrada da Epic Games, Inc. nos Estados Unidos e em outros países. Unreal® Engine, Copyright 1998 – 2026, Epic Games, Inc. Todos os direitos reservados.</p>
+ <p>Fonte Barlow Condensed, <a href="fontes/Fonte_Barlow_OFL.txt">licença OFL</a>.</p>
+</footer>
+
+<script>
+{
+// Sempre baixa a versão mais nova publicada no GitHub Releases
+const JOGO='https://github.com/saltao67/slt-box/releases/latest/download/SLT_BOX.zip';
+document.querySelectorAll('[data-jogo]').forEach(a=>a.href=JOGO);
+const arenas=[['nocaute','Arena Nocaute'],['royale','Grand Royale'],['terraco','Terraço à Noite'],['porao','O Porão'],['galpao','Galpão 17'],['academia','Academia Central'],['ginasio','Ginásio Municipal']];
+listaArenas.innerHTML=arenas.map(([f,n])=>`<figure><img src="img/arena_${f}.jpg" loading="lazy" alt=""><figcaption>${n}</figcaption></figure>`).join('');
+const itens='P90_6 P2_14 P24_2 P21_3 P91_3 P3_5 P20_9 P33_2 P90_9 P2_4 P90_1 P21_7 P26_0 P91_5 P20_2 P2_13 P24_1 P90_5 P91_7 P21_2 P2_9 P90_10 P20_5 P33_3 P91_6 P3_3 P21_8'.split(' ');
+listaItens.innerHTML=itens.map(f=>`<img src="img/itens/${f}.jpg" width="256" height="256" loading="lazy" alt="">`).join('');
+const teclas=[['Mover','W A S D'],['Jab','Mouse esquerdo'],['Direto','Mouse direito'],['Ganchos','Q E'],['Uppercut','F'],['Golpe no corpo','Ctrl + golpe'],['Bloquear','Shift'],['Esquivar','Espaço'],['Pausa','Esc P']];
+listaTeclas.innerHTML=teclas.map(([n,t])=>`<div><dt>${n}</dt><dd>${/^(W A|Q E|Esc)/.test(t)?t.split(' ').map(k=>`<kbd>${k}</kbd>`).join(''):t.split(' + ').map(k=>`<kbd>${k}</kbd>`).join(' + ')}</dd></div>`).join('');
+}
+</script>
+</body>
+</html>
